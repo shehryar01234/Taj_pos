@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taj Customizzation POS</title>
+  <style>
+:root { --p:#4f46e5; --p2:#7c3aed; --bg:#f1f3f9; --text:#1e2433; --muted:#6b7280; --line:#e5e7eb; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
+aside { width:230px; background:linear-gradient(170deg,#1e1b4b,#312e81); color:#fff; padding:24px 14px; flex-shrink:0; }
+.brand { display:flex; align-items:center; gap:10px; margin:0 6px 32px; overflow-wrap:anywhere; }
+.logo { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,var(--p),#c026d3); display:grid; place-items:center; font-weight:700; flex-shrink:0; }
+nav { display:grid; gap:6px; }
+nav button { text-align:left; padding:12px; border:0; border-radius:12px; background:transparent; color:#c7d2fe; font:inherit; cursor:pointer; transition:.2s; }
+nav button:hover { background:#ffffff12; }
+nav button.active { background:#ffffff22; color:#fff; font-weight:600; }
+main { flex:1; padding:28px; min-width:0; }
+header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+h1 { font-size:25px; }
+.filters { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.filters label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; }
+input, select, textarea { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); width:100%; min-width:0; outline:none; }
+input:focus, select:focus, textarea:focus { border-color:var(--p); box-shadow:0 0 0 3px #4f46e51f; }
+.filters input { width:auto; }
+.btn { padding:10px 17px; border-radius:10px; border:0; background:linear-gradient(135deg,var(--p),var(--p2)); color:#fff; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; transition:.2s; }
+.btn:hover { transform:translateY(-1px); box-shadow:0 6px 16px #4f46e533; }
+.btn.ghost { background:#fff; color:var(--p); border:1px solid var(--line); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-bottom:20px; }
+.card { padding:21px; border-radius:20px; color:#fff; box-shadow:0 10px 25px #1e1b4b1c; }
+.card small { opacity:.88; }
+.card div { font-size:25px; font-weight:700; margin-top:8px; overflow-wrap:anywhere; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+.panel { background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 20px #1e1b4b0b; }
+.panel h3 { font-size:16px; margin-bottom:16px; }
+.bar { margin-top:14px; font-size:14px; }
+.bar p { display:flex; justify-content:space-between; gap:10px; margin-bottom:6px; }
+.bar i { display:block; height:8px; border-radius:9px; background:linear-gradient(90deg,var(--p),#c026d3); }
+.empty { color:var(--muted); text-align:center; padding:22px; }
+.toolbar { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.toolbar input { flex:1; min-width:200px; width:auto; }
+.table-wrap { overflow-x:auto; padding:6px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+td.act { white-space:nowrap; text-align:right; }
+.icon { border:0; background:var(--bg); border-radius:8px; padding:7px; cursor:pointer; margin-left:4px; }
+dialog { border:0; border-radius:22px; padding:24px; width:min(600px,94vw); margin:auto; color:var(--text); box-shadow:0 25px 60px #0004; }
+dialog::backdrop { background:#1e1b4b73; }
+.form { display:grid; gap:14px; }
+.form h2 { font-size:20px; }
+.form label { display:grid; gap:6px; font-size:13px; color:var(--muted); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+#items { display:grid; gap:8px; }
+.item { display:grid; grid-template-columns:1fr 65px 95px 95px 34px; gap:8px; align-items:center; }
+.item.head { font-size:12px; color:var(--muted); }
+.link { border:0; background:none; color:var(--p); font:inherit; font-size:13px; cursor:pointer; justify-self:end; text-decoration:underline; }
+.totals { background:var(--bg); border-radius:14px; padding:14px; display:grid; gap:6px; }
+.totals p, .r-total p { display:flex; justify-content:space-between; }
+.actions { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+.narrow { max-width:560px; }
+#receipt { font-size:14px; }
+.r-head { text-align:center; border-bottom:2px dashed var(--line); padding-bottom:16px; margin-bottom:16px; }
+.r-head h2 { color:var(--p); }
+.r-head p { color:var(--muted); margin-top:4px; }
+.r-info { display:grid; gap:5px; margin-bottom:14px; overflow-wrap:anywhere; }
+.r-total { display:grid; gap:7px; margin-top:16px; }
+.r-total .big { font-size:19px; font-weight:700; }
+.r-foot { text-align:center; color:var(--muted); margin:22px 0 10px; }
+#toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:12px 20px; border-radius:12px; color:#fff; opacity:0; pointer-events:none; transition:.3s; z-index:9; }
+#toast.show { opacity:1; }
+.alerts { position:fixed; }
+.hint { color:var(--muted); font-size:12px; }
+.toolbar select { width:auto; flex:1; }
+.neg { color:#e11d48; } .pos { color:#047857; }
+.r-qr { text-align:center; margin-top:18px; color:var(--muted); font-size:12px; }
+.r-qr svg { width:170px; height:170px; display:block; margin:0 auto 6px; }
+#history { display:grid; gap:14px; }
+#history .table-wrap { padding:0; }
+@media (max-width:720px) {
+  .item input { padding:9px 4px; }
+  body { display:block; }
+  aside { width:auto; padding:14px; }
+  .brand { margin-bottom:12px; }
+  nav { grid-template-columns:1fr 1fr; }
+  nav button { padding:9px; }
+  main { padding:16px; }
+  dialog { padding:16px; }
+  .item { grid-template-columns:1fr 42px 62px 62px 28px; gap:4px; }
+}
+@media print {
+  body { background:#fff; display:block; min-height:0; }
+  aside, main, #toast, .no-print { display:none !important; }
+  body.print-report main { display:block !important; padding:0; }
+  body.print-report .toolbar, body.print-report .filters { display:none !important; }
+  body.print-report .panel { box-shadow:none; padding:0; overflow:visible; }
+  body.print-report table { font-size:11px; }
+  body.print-report th, body.print-report td { padding:7px 4px; }
+  dialog:not(#receiptDialog) { display:none !important; }
+  #receiptDialog { position:static; box-shadow:none; width:100%; max-width:100%; max-height:none; padding:0; }
+  #receiptDialog::backdrop { background:none; }
+}
+
+</style>
+</head>
+<body>
+  <aside>
+    <div class="brand"><span class="logo">B</span><b id="brandName">Business</b></div>
+    <nav>
+      <button data-page="dashboard" class="active">📊 Dashboard</button>
+      <button data-page="sales">🛒 Sales</button>
+      <button data-page="products">📦 Products</button>
+      <button data-page="expenses">💸 Expenses</button>
+      <button data-page="records">👥 Records</button>
+      <button data-page="reports">📑 Reports</button>
+      <button data-page="settings">⚙️ Settings</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <h1 id="title">Dashboard</h1>
+      <div class="filters" id="filters">
+        <button class="btn ghost" data-range="day">Today</button>
+        <button class="btn ghost" data-range="week">Week</button>
+        <button class="btn ghost" data-range="month">Month</button>
+        <label>Se <input type="date" id="from"></label>
+        <label>Tak <input type="date" id="to"></label>
+        <button class="btn ghost" id="clear">All time</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page">
+      <div class="cards" id="cards"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Top products</h3><div id="topProducts"></div></div>
+        <div class="panel"><h3>Expenses by category</h3><div id="topCategories"></div></div>
+      </div>
+    </section>
+
+    <section id="sales" class="page" hidden>
+      <div class="toolbar">
+        <input type="search" id="saleSearch" placeholder="🔍 Naam, number, product, receipt...">
+        <button class="btn ghost" data-export="sales">⬇ Excel (CSV)</button>
+        <button class="btn" id="newSale">+ Nayi Sale</button>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Number</th><th>Products</th><th>Total</th><th>Paid</th><th>Baqi</th><th>Profit</th><th></th></tr></thead>
+        <tbody id="saleRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="products" class="page" hidden>
+      <div class="toolbar">
+        <input type="search" id="prodSearch" placeholder="🔍 Product...">
+        <button class="btn" id="newProd">+ Naya Product</button>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Product</th><th>Khareed</th><th>Sale price</th><th>Profit / piece</th><th></th></tr></thead>
+        <tbody id="prodRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="expenses" class="page" hidden>
+      <div class="toolbar">
+        <input type="search" id="expSearch" placeholder="🔍 Expense, category...">
+        <button class="btn ghost" data-export="expenses">⬇ Excel (CSV)</button>
+        <button class="btn" id="newExp">+ Naya Expense</button>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Date</th><th>Expense</th><th>Category</th><th>Kis ko diya</th><th>Method</th><th>Notes</th><th>Amount</th><th></th></tr></thead>
+        <tbody id="expRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="records" class="page" hidden>
+      <div class="toolbar">
+        <input type="search" id="custSearch" placeholder="🔍 Customer ka naam ya number...">
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Customer</th><th>Number</th><th>Sales</th><th>Total</th><th>Paid</th><th>Baqi</th><th>Last sale</th><th></th></tr></thead>
+        <tbody id="custRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="reports" class="page" hidden>
+      <div class="toolbar">
+        <select id="period"><option value="10">Daily report</option><option value="7" selected>Monthly report</option><option value="4">Yearly report</option></select>
+        <button class="btn ghost" id="reportCsv">⬇ Excel (CSV)</button>
+        <button class="btn" id="reportPrint">🖨 Print / PDF</button>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Period</th><th>Sales count</th><th>Sales</th><th>Product cost</th><th>Gross profit</th><th>Expenses</th><th>Net profit</th><th>Udhaar</th></tr></thead>
+        <tbody id="reportRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="settings" class="page" hidden>
+      <form class="panel form narrow" id="settingsForm">
+        <h3>Business ki details (receipt par aayengi)</h3>
+        <label>Business name<input name="name"></label>
+        <label>Phone<input name="phone"></label>
+        <label>Address<input name="address"></label>
+        <label>Currency<input name="currency"></label>
+        <label>Receipt ke neeche message<input name="footer"></label>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="backup">⬇ Backup download</button>
+          <button class="btn">Save</button>
+        </div>
+        <label>Backup restore karein<input type="file" id="restore" accept=".json"></label>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="saleDialog">
+    <form class="form" id="saleForm">
+      <h2 id="saleTitle"></h2>
+      <div class="row">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Payment method
+          <select name="method"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option><option>Card</option><option>Other</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Customer name<input name="customer"></label>
+        <label>Phone number<input name="phone" type="tel"></label>
+      </div>
+      <label>Address<input name="address"></label>
+      <h4>Products</h4>
+      <div class="item head"><span>Product</span><span>Qty</span><span>Khareed</span><span>Sale price</span><span></span></div>
+      <small class="hint">Khareed = 1 piece aapko kitne ka para. Is se profit banta hai, receipt par nahi aata.</small>
+      <div id="items"></div>
+      <button type="button" class="btn ghost" id="addItem">+ Aur product</button>
+      <div class="row">
+        <label>Discount<input name="discount" type="number" min="0" step="any"></label>
+        <label>Paid amount<input name="paid" type="number" min="0" step="any"></label>
+      </div>
+      <button type="button" class="link" id="fullPaid">Pura paid</button>
+      <label>Notes / anything<textarea name="notes" rows="2"></textarea></label>
+      <div class="totals" id="liveTotal"></div>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn">Save & Receipt</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="prodList"></datalist>
+  <dialog id="prodDialog">
+    <form class="form" id="prodForm">
+      <h2>Product</h2>
+      <label>Product ka naam<input name="name" required></label>
+      <div class="row">
+        <label>Khareed price<input name="cost" type="number" min="0" step="any"></label>
+        <label>Sale price<input name="price" type="number" min="0" step="any" required></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="expDialog">
+    <form class="form" id="expForm">
+      <h2 id="expTitle"></h2>
+      <div class="row">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Amount<input name="amount" type="number" min="0" step="any" required></label>
+      </div>
+      <label>Expense ka naam<input name="title" required></label>
+      <label>Category
+        <input name="category" list="cats" placeholder="Rent, Bijli, Salary...">
+        <datalist id="cats"><option>Rent</option><option>Bijli</option><option>Salary</option><option>Stock</option><option>Transport</option><option>Marketing</option><option>Food</option><option>Other</option></datalist>
+      </label>
+      <div class="row">
+        <label>Kis ko diya<input name="paidTo"></label>
+        <label>Payment method
+          <select name="method"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option><option>Card</option><option>Other</option></select>
+        </label>
+      </div>
+      <label>Notes<textarea name="notes" rows="2"></textarea></label>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog">
+    <div id="history"></div>
+    <div class="actions"><button class="btn ghost" data-close>Close</button></div>
+  </dialog>
+
+  <dialog id="receiptDialog">
+    <div id="receipt"></div>
+    <div class="actions no-print">
+      <button class="btn ghost" data-close>Close</button>
+      <button class="btn" onclick="window.print()">🖨 Print / PDF</button>
+    </div>
+  </dialog>
+
+  <div id="toast"></div>
+  <script>
+// QR Code generator by Kazuhiko Arase (MIT license), vendored via qrcode-terminal
+(() => { const M = {}, C = {};
+const req = (n) => { n = n.replace(/^\.\//, "").replace(/\.js$/, ""); if (!C[n]) { const m = {exports:{}}; C[n] = m; M[n](m, m.exports, req); } return C[n].exports; };
+M['QR8bitByte'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M['QRBitBuffer'] = function (module, exports, require) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M['QRErrorCorrectLevel'] = function (module, exports, require) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M['QRMaskPattern'] = function (module, exports, require) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M['QRMath'] = function (module, exports, require) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M['QRMode'] = function (module, exports, require) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M['QRPolynomial'] = function (module, exports, require) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M['QRRSBlock'] = function (module, exports, require) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M['QRUtil'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M['index'] = function (module, exports, require) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+const QR = req("index"), L = req("QRErrorCorrectLevel");
+window.qrSvg = (text) => {
+  const q = new QR(-1, L.L);
+  q.addData(unescape(encodeURIComponent(text)));
+  q.make();
+  const n = q.getModuleCount();
+  let p = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += "M" + (c + 4) + " " + (r + 4) + "h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + p + '"/></svg>';
+};
+})();
+</script>
+<script>
+const KEY = "taj-pos-data";
+const fresh = () => ({ settings: { name: "Taj Customizzation POS", phone: "", address: "", currency: "Rs", footer: "Shukriya! Dobara tashreef laye." }, nextReceipt: 1, sales: [], expenses: [], products: [] });
+let store = fresh();
+try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
+catch { alert("Saved data parha nahi ja saka. Settings se backup restore karein."); }
+function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
+const crypto = { randomUUID: () => Date.now().toString(36) + Math.random().toString(36).slice(2) };
+const str = (v) => String(v ?? "").trim().slice(0, 1000);
+const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
+function num(v, label) {
+  const n = Number(v || 0);
+  if (!Number.isFinite(n) || n < 0) throw bad(label + " sahi number hona chahiye");
+  return n;
+}
+function date(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw bad("Date sahi dalein");
+  return v;
+}
+const round = (n) => Math.round(n * 100) / 100;
+
+function cleanSale(b) {
+  if (!Array.isArray(b.items) || !b.items.length) throw bad("Kam az kam 1 product dalein");
+  const items = b.items.map((i) => {
+    if (!str(i.product)) throw bad("Product ka naam dalein");
+    const qty = num(i.qty, "Quantity");
+    if (!qty) throw bad("Quantity 0 se zyada honi chahiye");
+    return { product: str(i.product), qty, price: num(i.price, "Price"), cost: num(i.cost, "Cost") };
+  });
+  const subtotal = round(items.reduce((s, i) => s + i.qty * i.price, 0));
+  const discount = num(b.discount, "Discount");
+  if (discount > subtotal) throw bad("Discount total se zyada nahi ho sakta");
+  const total = round(subtotal - discount);
+  const paid = num(b.paid, "Paid amount");
+  if (paid > total) throw bad("Paid amount total se zyada nahi ho sakta");
+  return {
+    date: date(b.date), customer: str(b.customer), phone: str(b.phone), address: str(b.address),
+    method: str(b.method), notes: str(b.notes),
+    items, subtotal, discount, total, paid, balance: round(total - paid),
+  };
+}
+
+function cleanExpense(b) {
+  if (!str(b.title)) throw bad("Expense ka naam dalein");
+  const amount = num(b.amount, "Amount");
+  if (!amount) throw bad("Amount 0 se zyada hona chahiye");
+  return { date: date(b.date), title: str(b.title), category: str(b.category), paidTo: str(b.paidTo), method: str(b.method), notes: str(b.notes), amount };
+}
+
+function cleanProduct(b) {
+  if (!str(b.name)) throw bad("Product ka naam dalein");
+  return { name: str(b.name), cost: num(b.cost, "Khareed"), price: num(b.price, "Sale price") };
+}
+
+function handle(method, url, body) {
+  const [, , type, id] = url.split("/");
+  if (type === "data" && method === "GET") return store;
+  if (type === "settings" && method === "PUT") {
+    for (const k of Object.keys(store.settings)) if (k in body) store.settings[k] = str(body[k]);
+    save();
+    return store.settings;
+  }
+  const clean = { sales: cleanSale, expenses: cleanExpense, products: cleanProduct }[type];
+  if (!clean) throw Object.assign(new Error("Not found"), { status: 404 });
+  const list = store[type];
+  if (method === "POST" && !id) {
+    const rec = { id: crypto.randomUUID(), ...clean(body) };
+    if (type === "sales") rec.receipt = "R-" + String(store.nextReceipt++).padStart(5, "0");
+    list.push(rec);
+    save();
+    return rec;
+  }
+  const idx = list.findIndex((x) => x.id === id);
+  if (idx < 0) throw Object.assign(new Error("Record nahi mila"), { status: 404 });
+  if (method === "PUT") { list[idx] = { ...list[idx], ...clean(body) }; save(); return list[idx]; }
+  if (method === "DELETE") { list.splice(idx, 1); save(); return { ok: true }; }
+  throw Object.assign(new Error("Not allowed"), { status: 405 });
+}
+
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const money = (n) => esc(db.settings.currency) + " " + Number(n).toLocaleString("en-PK", { maximumFractionDigits: 2 });
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+let db, editing = null;
+
+function toast(msg, error) {
+  // open dialog ke andar dikhana zaroori hai, warna peeche chup jata hai
+  const t = $("#toast");
+  ($$("dialog[open]").pop() || document.body).appendChild(t);
+  t.textContent = msg;
+  t.style.background = error ? "#e11d48" : "#059669";
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+async function api(method, path, body) {
+  const before = JSON.stringify(store);
+  try { return JSON.parse(JSON.stringify(handle(method, "/api/" + path, body || {}))); }
+  catch (e) { store = JSON.parse(before); toast(e.message, true); throw e; }
+}
+
+async function load() {
+  db = await api("GET", "data");
+  for (const [k, v] of Object.entries(db.settings)) $("#settingsForm").elements[k].value = v;
+  render();
+}
+
+const inRange = (r) => (!$("#from").value || r.date >= $("#from").value) && (!$("#to").value || r.date <= $("#to").value);
+const sum = (list, k) => list.reduce((s, r) => s + r[k], 0);
+const costOf = (x) => x.items.reduce((s, i) => s + i.qty * (i.cost || 0), 0);
+const profitOf = (x) => x.total - costOf(x);
+const signed = (n) => `<b class="${n < 0 ? "neg" : "pos"}">${money(n)}</b>`;
+const newest = (a, b) => b.date.localeCompare(a.date);
+
+function bars(map) {
+  const rows = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!rows.length) return '<p class="empty">Abhi koi data nahi</p>';
+  return rows.map(([k, v]) => `<div class="bar"><p><span>${esc(k)}</span><b>${money(v)}</b></p><i style="width:${(v / rows[0][1]) * 100 || 0}%"></i></div>`).join("");
+}
+
+function renderProducts() {
+  const q = $("#prodSearch").value.toLowerCase();
+  $("#prodList").innerHTML = db.products.map((p) => `<option value="${esc(p.name)}">`).join("");
+  $("#prodRows").innerHTML = db.products.filter((p) => p.name.toLowerCase().includes(q)).map((p) => `<tr>
+    <td><b>${esc(p.name)}</b></td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${signed(p.price - p.cost)}</td>
+    <td class="act"><button class="icon" data-act="editProd" data-id="${p.id}">✏️</button><button class="icon" data-act="delProd" data-id="${p.id}">🗑️</button></td>
+  </tr>`).join("") || '<tr><td colspan="5" class="empty">Koi product nahi</td></tr>';
+}
+
+function openProd(x) {
+  editing = x ? x.id : null;
+  const f = $("#prodForm");
+  f.reset();
+  if (x) ["name", "cost", "price"].forEach((k) => (f.elements[k].value = x[k]));
+  $("#prodDialog").showModal();
+}
+
+function render() {
+  renderExtra();
+  renderProducts();
+  $("#brandName").textContent = db.settings.name;
+  $(".logo").textContent = (db.settings.name[0] || "B").toUpperCase();
+  const sales = db.sales.filter(inRange), exps = db.expenses.filter(inRange);
+  const s = sum(sales, "total"), e = sum(exps, "amount");
+  $("#cards").innerHTML = [
+    ["💰 Total Sales", money(s), "#4f46e5,#7c3aed"],
+    ["💸 Total Expenses", money(e), "#e11d48,#f43f5e"],
+    ["📦 Product cost", money(sales.reduce((t, x) => t + costOf(x), 0)), "#475569,#64748b"],
+    ["📊 Gross Profit", money(sales.reduce((t, x) => t + profitOf(x), 0)), "#0f766e,#14b8a6"],
+    ["📈 Net Profit", money(sales.reduce((t, x) => t + profitOf(x), 0) - e), "#047857,#10b981"],
+    ["⏳ Udhaar (Baqi)", money(sum(sales, "balance")), "#b45309,#f59e0b"],
+    ["🧾 Sales count", sales.length, "#0369a1,#0ea5e9"],
+  ].map(([t, v, c]) => `<div class="card" style="background:linear-gradient(135deg,${c})"><small>${t}</small><div>${v}</div></div>`).join("");
+
+  const prod = Object.create(null), cat = Object.create(null);
+  sales.forEach((x) => x.items.forEach((i) => (prod[i.product] = (prod[i.product] || 0) + i.qty * i.price)));
+  exps.forEach((x) => { const k = x.category || "Other"; cat[k] = (cat[k] || 0) + x.amount; });
+  $("#topProducts").innerHTML = bars(prod);
+  $("#topCategories").innerHTML = bars(cat);
+
+  const q = $("#saleSearch").value.toLowerCase();
+  const sRows = sales.filter((x) => [x.receipt, x.customer, x.phone, x.address, x.notes, ...x.items.map((i) => i.product)].join(" ").toLowerCase().includes(q)).reverse().sort(newest);
+  $("#saleRows").innerHTML = sRows.map((x) => `<tr>
+    <td><b>${esc(x.receipt)}</b></td><td>${x.date}</td><td>${esc(x.customer) || "—"}</td><td>${esc(x.phone) || "—"}</td>
+    <td>${x.items.map((i) => `${esc(i.product)} × ${i.qty}`).join("<br>")}</td>
+    <td>${money(x.total)}</td><td>${money(x.paid)}</td><td>${money(x.balance)}</td><td>${signed(profitOf(x))}</td>
+    <td class="act"><button class="icon" title="Receipt" data-act="receipt" data-id="${x.id}">🧾</button><button class="icon" title="Edit" data-act="editSale" data-id="${x.id}">✏️</button><button class="icon" title="Delete" data-act="delSale" data-id="${x.id}">🗑️</button></td>
+  </tr>`).join("") || '<tr><td colspan="10" class="empty">Koi sale nahi mili</td></tr>';
+
+  const eq = $("#expSearch").value.toLowerCase();
+  const eRows = exps.filter((x) => [x.title, x.category, x.paidTo, x.notes].join(" ").toLowerCase().includes(eq)).reverse().sort(newest);
+  $("#expRows").innerHTML = eRows.map((x) => `<tr>
+    <td>${x.date}</td><td><b>${esc(x.title)}</b></td><td>${esc(x.category) || "—"}</td><td>${esc(x.paidTo) || "—"}</td><td>${esc(x.method)}</td><td>${esc(x.notes) || "—"}</td><td>${money(x.amount)}</td>
+    <td class="act"><button class="icon" title="Edit" data-act="editExp" data-id="${x.id}">✏️</button><button class="icon" title="Delete" data-act="delExp" data-id="${x.id}">🗑️</button></td>
+  </tr>`).join("") || '<tr><td colspan="8" class="empty">Koi expense nahi mila</td></tr>';
+}
+
+function customers() {
+  const map = new Map();
+  for (const x of db.sales.filter(inRange)) {
+    const phone = x.phone.replace(/\D/g, "");
+    const key = phone || x.customer.toLowerCase() || "walk-in";
+    if (!map.has(key)) map.set(key, { key, sales: [] });
+    map.get(key).sales.push(x);
+  }
+  return [...map.values()].map((c) => {
+    c.sales.reverse().sort(newest);
+    return { ...c, name: c.sales.find((x) => x.customer)?.customer || "Walk-in", phone: c.sales[0].phone };
+  });
+}
+
+function reportData() {
+  const len = Number($("#period").value), map = {};
+  const get = (d) => (map[d.slice(0, len)] ??= { count: 0, sales: 0, cost: 0, gross: 0, exp: 0, due: 0 });
+  db.sales.filter(inRange).forEach((x) => { const r = get(x.date); r.count++; r.sales += x.total; r.cost += costOf(x); r.gross += profitOf(x); r.due += x.balance; });
+  db.expenses.filter(inRange).forEach((x) => (get(x.date).exp += x.amount));
+  return Object.keys(map).sort().reverse().map((k) => ({ period: k, ...map[k], net: map[k].gross - map[k].exp }));
+}
+
+function renderExtra() {
+  const q = $("#custSearch").value.toLowerCase();
+  $("#custRows").innerHTML = customers().filter((c) => (c.name + " " + c.phone).toLowerCase().includes(q)).map((c) => `<tr>
+    <td><b>${esc(c.name)}</b></td><td>${esc(c.phone) || "—"}</td><td>${c.sales.length}</td>
+    <td>${money(sum(c.sales, "total"))}</td><td>${money(sum(c.sales, "paid"))}</td><td>${money(sum(c.sales, "balance"))}</td><td>${c.sales[0].date}</td>
+    <td class="act"><button class="icon" data-history="${esc(c.key)}">📂 Pichli sales</button></td>
+  </tr>`).join("") || '<tr><td colspan="8" class="empty">Koi record nahi</td></tr>';
+  const rows = reportData();
+  const line = (label, r) => `<tr><td><b>${label}</b></td><td>${r.count}</td><td>${money(r.sales)}</td><td>${money(r.cost)}</td><td>${signed(r.gross)}</td><td>${money(r.exp)}</td><td>${signed(r.net)}</td><td>${money(r.due)}</td></tr>`;
+  const all = { count: 0, sales: 0, cost: 0, gross: 0, exp: 0, due: 0, net: 0 };
+  rows.forEach((r) => Object.keys(all).forEach((k) => (all[k] += r[k])));
+  $("#reportRows").innerHTML = rows.length ? rows.map((r) => line(r.period, r)).join("") + line("TOTAL", all) : '<tr><td colspan="8" class="empty">Abhi koi data nahi</td></tr>';
+}
+
+function showHistory(key) {
+  const c = customers().find((c) => c.key === key);
+  $("#history").innerHTML = `<h2>${esc(c.name)}</h2><div class="table-wrap"><table>
+    <thead><tr><th>Receipt</th><th>Date</th><th>Products</th><th>Total</th><th>Baqi</th><th></th></tr></thead>
+    <tbody>${c.sales.map((x) => `<tr><td>${esc(x.receipt)}</td><td>${x.date}</td><td>${x.items.map((i) => `${esc(i.product)} × ${i.qty}`).join("<br>")}</td><td>${money(x.total)}</td><td>${money(x.balance)}</td>
+    <td><button class="icon" title="Receipt" data-act="receipt" data-id="${x.id}">🧾</button></td></tr>`).join("")}</tbody></table></div>`;
+  $("#historyDialog").showModal();
+}
+
+function qrText(x) {
+  const short = (v, n) => [...String(v)].slice(0, n).join("");
+  const lines = [short(db.settings.name, 60), "Receipt: " + x.receipt, "Date: " + x.date, "Customer: " + short(x.customer || "Walk-in", 50)];
+  x.items.slice(0, 6).forEach((i) => lines.push(`${short(i.product, 30)} x${i.qty} @${i.price}`));
+  if (x.items.length > 6) lines.push(`+ ${x.items.length - 6} more`);
+  const c = db.settings.currency + " ";
+  lines.push("Total: " + c + x.total, "Paid: " + c + x.paid, "Baqi: " + c + x.balance);
+  return lines.join("\n");
+}
+
+function addItem(i = {}) {
+  const row = document.createElement("div");
+  row.className = "item";
+  row.innerHTML = `<input placeholder="Product" required><input type="number" min="0" step="any" required><input type="number" min="0" step="any" placeholder="0"><input type="number" min="0" step="any" required><button type="button" class="icon">✕</button>`;
+  const [p, q, co, pr] = row.querySelectorAll("input");
+  p.setAttribute("list", "prodList");
+  p.addEventListener("change", () => {
+    const m = db.products.find((x) => x.name.toLowerCase() === p.value.trim().toLowerCase());
+    if (m) { co.value = m.cost; pr.value = m.price; liveTotal(); }
+  });
+  p.value = i.product || ""; q.value = i.qty || 1; co.value = i.cost || ""; pr.value = i.price ?? "";
+  row.querySelector("button").onclick = () => { if ($$("#items .item").length > 1) { row.remove(); liveTotal(); } };
+  $("#items").appendChild(row);
+}
+
+function saleData() {
+  const f = $("#saleForm");
+  return {
+    date: f.date.value, method: f.method.value, customer: f.customer.value, phone: f.phone.value, address: f.address.value,
+    notes: f.notes.value, discount: f.discount.value, paid: f.paid.value,
+    items: $$("#items .item").map((r) => { const [p, q, co, pr] = r.querySelectorAll("input"); return { product: p.value, qty: q.value, cost: co.value, price: pr.value }; }),
+  };
+}
+
+function liveTotal() {
+  const d = saleData();
+  const sub = d.items.reduce((s, i) => s + i.qty * i.price, 0), total = sub - d.discount;
+  $("#liveTotal").innerHTML = `<p><span>Subtotal</span><b>${money(sub)}</b></p><p><span>Total</span><b>${money(total)}</b></p><p><span>Baqi</span><b>${money(total - d.paid)}</b></p><p><span>Profit</span>${signed(total - d.items.reduce((s, i) => s + i.qty * i.cost, 0))}</p>`;
+  return Math.round(total * 100) / 100;
+}
+
+function openSale(x) {
+  editing = x ? x.id : null;
+  const f = $("#saleForm");
+  f.reset();
+  $("#saleTitle").textContent = x ? "Sale edit karein " + x.receipt : "Nayi Sale";
+  f.date.value = today();
+  if (x) ["date", "method", "customer", "phone", "address", "notes", "discount", "paid"].forEach((k) => (f[k].value = x[k]));
+  $("#items").innerHTML = "";
+  (x ? x.items : [{}]).forEach(addItem);
+  liveTotal();
+  $("#saleDialog").showModal();
+}
+
+function openExp(x) {
+  editing = x ? x.id : null;
+  const f = $("#expForm");
+  f.reset();
+  $("#expTitle").textContent = x ? "Expense edit karein" : "Naya Expense";
+  f.date.value = today();
+  if (x) ["date", "method", "title", "category", "paidTo", "notes", "amount"].forEach((k) => (f[k].value = x[k]));
+  $("#expDialog").showModal();
+}
+
+function receipt(x) {
+  const st = db.settings;
+  $("#receipt").innerHTML = `
+    <div class="r-head"><h2>${esc(st.name)}</h2><p>${esc(st.address)}</p><p>${esc(st.phone)}</p></div>
+    <div class="r-info">
+      <div><b>Receipt:</b> ${esc(x.receipt)}</div><div><b>Date:</b> ${x.date}</div>
+      <div><b>Customer:</b> ${esc(x.customer) || "Walk-in"}</div>
+      ${x.phone ? `<div><b>Number:</b> ${esc(x.phone)}</div>` : ""}
+      ${x.address ? `<div><b>Address:</b> ${esc(x.address)}</div>` : ""}
+      <div><b>Payment:</b> ${esc(x.method)}</div>
+      ${x.notes ? `<div><b>Notes:</b> ${esc(x.notes)}</div>` : ""}
+    </div>
+    <table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+    <tbody>${x.items.map((i) => `<tr><td>${esc(i.product)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty * i.price)}</td></tr>`).join("")}</tbody></table>
+    <div class="r-total">
+      <p><span>Subtotal</span><span>${money(x.subtotal)}</span></p>
+      <p><span>Discount</span><span>${money(x.discount)}</span></p>
+      <p class="big"><span>Total</span><span>${money(x.total)}</span></p>
+      <p><span>Paid</span><span>${money(x.paid)}</span></p>
+      <p><span>Baqi</span><span>${money(x.balance)}</span></p>
+    </div>
+    <div class="r-qr">${qrSvg(qrText(x))}Scan karke receipt ki details dekhein</div>
+    <p class="r-foot">${esc(st.footer)}</p>`;
+  $("#receiptDialog").showModal();
+}
+
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportCSV(type) {
+  const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = type === "sales"
+    ? [["Receipt", "Date", "Customer", "Number", "Address", "Products", "Subtotal", "Discount", "Total", "Paid", "Baqi", "Method", "Notes"],
+       ...db.sales.filter(inRange).map((x) => [x.receipt, x.date, x.customer, x.phone, x.address, x.items.map((i) => `${i.product} x${i.qty} @${i.price}`).join("; "), x.subtotal, x.discount, x.total, x.paid, x.balance, x.method, x.notes])]
+    : [["Date", "Expense", "Category", "Paid to", "Method", "Amount", "Notes"],
+       ...db.expenses.filter(inRange).map((x) => [x.date, x.title, x.category, x.paidTo, x.method, x.amount, x.notes])];
+  download(`${type}-${today()}.csv`, "text/csv", "\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n"));
+}
+
+$$("nav button").forEach((b) => (b.onclick = () => {
+  $$("nav button").forEach((x) => x.classList.toggle("active", x === b));
+  $$(".page").forEach((p) => (p.hidden = p.id !== b.dataset.page));
+  $("#title").textContent = b.textContent.replace(/^\S+\s/, "");
+  $("#filters").hidden = b.dataset.page === "settings";
+}));
+["#from", "#to", "#saleSearch", "#expSearch", "#custSearch", "#prodSearch", "#period"].forEach((s) => $(s).addEventListener("input", render));
+$("#reportPrint").onclick = () => { document.body.classList.add("print-report"); window.print(); };
+window.addEventListener("afterprint", () => document.body.classList.remove("print-report"));
+$("#reportCsv").onclick = () => download(`report-${today()}.csv`, "text/csv", "\ufeff" + [["Period", "Sales count", "Sales", "Product cost", "Gross profit", "Expenses", "Net profit", "Udhaar"], ...reportData().map((r) => [r.period, r.count, r.sales, r.cost, r.gross, r.exp, r.net, r.due])].map((r) => r.join(",")).join("\r\n"));
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-history]"); if (b) showHistory(b.dataset.history); });
+$("#clear").onclick = () => { $("#from").value = $("#to").value = ""; render(); };
+$("#newSale").onclick = () => openSale();
+$("#newExp").onclick = () => openExp();
+$("#addItem").onclick = () => { addItem(); liveTotal(); };
+$("#fullPaid").onclick = () => { $("#saleForm").paid.value = liveTotal(); liveTotal(); };
+$("#saleForm").addEventListener("input", liveTotal);
+$$("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+$$("[data-export]").forEach((b) => (b.onclick = () => exportCSV(b.dataset.export)));
+$("#backup").onclick = () => download(`backup-${today()}.json`, "application/json", JSON.stringify(db, null, 2));
+
+async function submit(form, fn) {
+  const btn = form.querySelector(".actions .btn:not(.ghost)");
+  btn.disabled = true;
+  try { await fn(); } catch (e) { console.error(e); } finally { btn.disabled = false; }
+}
+$("#saleForm").onsubmit = (ev) => {
+  ev.preventDefault();
+  submit(ev.target, async () => {
+    const rec = await api(editing ? "PUT" : "POST", "sales" + (editing ? "/" + editing : ""), saleData());
+    $("#saleDialog").close();
+    await load();
+    toast("Sale save ho gayi ✓");
+    receipt(rec);
+  });
+};
+$("#expForm").onsubmit = (ev) => {
+  ev.preventDefault();
+  submit(ev.target, async () => {
+    const f = ev.target;
+    await api(editing ? "PUT" : "POST", "expenses" + (editing ? "/" + editing : ""),
+      Object.fromEntries(["date", "method", "title", "category", "paidTo", "notes", "amount"].map((k) => [k, f[k].value])));
+    $("#expDialog").close();
+    await load();
+    toast("Expense save ho gaya ✓");
+  });
+};
+$("#newProd").onclick = () => openProd();
+$("#prodForm").onsubmit = (ev) => {
+  ev.preventDefault();
+  submit(ev.target, async () => {
+    await api(editing ? "PUT" : "POST", "products" + (editing ? "/" + editing : ""), Object.fromEntries(new FormData(ev.target)));
+    $("#prodDialog").close();
+    await load();
+    toast("Product save ho gaya ✓");
+  });
+};
+$$("[data-range]").forEach((b) => (b.onclick = () => {
+  const d = new Date(), r = b.dataset.range;
+  if (r === "week") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  if (r === "month") d.setDate(1);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $("#from").value = d.toISOString().slice(0, 10); $("#to").value = today(); render();
+}));
+$("#restore").onchange = async (ev) => {
+  const file = ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  const old = store;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.sales) || !Array.isArray(d.expenses)) throw 0;
+    if (!confirm("Maujooda data is backup se replace ho jayega. Continue?")) return;
+    const f = fresh();
+    store = { ...f, settings: { ...f.settings }, nextReceipt: Number(d.nextReceipt) || 1 };
+    for (const k of Object.keys(f.settings)) if (d.settings && k in d.settings) store.settings[k] = str(d.settings[k]);
+    const id = () => crypto.randomUUID();
+    store.sales = d.sales.map((x) => ({ id: id(), receipt: str(x.receipt), ...cleanSale(x) }));
+    store.expenses = d.expenses.map((x) => ({ id: id(), ...cleanExpense(x) }));
+    store.products = (d.products || []).map((x) => ({ id: id(), ...cleanProduct(x) }));
+    save(); await load(); toast("Backup restore ho gaya ✓");
+  } catch { store = old; toast("Ye sahi backup file nahi hai", true); }
+};
+$("#settingsForm").onsubmit = (ev) => {
+  ev.preventDefault();
+  submit(ev.target, async () => {
+    await api("PUT", "settings", Object.fromEntries(new FormData(ev.target)));
+    await load();
+    toast("Settings save ho gayi ✓");
+  });
+};
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  const sale = db.sales.find((x) => x.id === id), exp = db.expenses.find((x) => x.id === id);
+  if (act === "receipt") receipt(sale);
+  if (act === "editSale") openSale(sale);
+  if (act === "editExp") openExp(exp);
+  if (act === "editProd") openProd(db.products.find((x) => x.id === id));
+  if (act === "delProd" && confirm("Pakka delete karna hai?")) { await api("DELETE", "products/" + id); await load(); }
+  if ((act === "delSale" || act === "delExp") && confirm("Pakka delete karna hai?")) {
+    await api("DELETE", (act === "delSale" ? "sales/" : "expenses/") + id);
+    await load();
+    toast("Delete ho gaya");
+  }
+});
+
+load();
+
+</script>
+</body>
+</html>
