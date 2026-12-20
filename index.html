@@ -103,9 +103,22 @@ dialog::backdrop { background:#1e1b4b73; }
   #receiptDialog::backdrop { background:none; }
 }
 
+#login { position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:linear-gradient(170deg,#1e1b4b,#312e81); padding:16px; }
+#login form { width:min(380px,100%); padding:28px; }
+body.locked aside, body.locked main { display:none !important; }
 </style>
 </head>
 <body>
+  <div id="login" hidden>
+    <form id="loginForm" class="panel form">
+      <div class="logo" style="margin:0 auto;color:#fff">T</div>
+      <h2 style="text-align:center">Taj Customizzation POS</h2>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <p id="loginErr" class="neg" style="min-height:1.2em;font-size:13px"></p>
+      <button class="btn">Login</button>
+    </form>
+  </div>
   <aside>
     <div class="brand"><span class="logo">B</span><b id="brandName">Business</b></div>
     <nav>
@@ -117,6 +130,7 @@ dialog::backdrop { background:#1e1b4b73; }
       <button data-page="reports">📑 Reports</button>
       <button data-page="settings">⚙️ Settings</button>
     </nav>
+    <button class="btn ghost" id="logout" style="margin:30px 6px 0;width:calc(100% - 12px)">🔒 Logout</button>
   </aside>
 
   <main>
@@ -209,6 +223,7 @@ dialog::backdrop { background:#1e1b4b73; }
           <button type="button" class="btn ghost" id="backup">⬇ Backup download</button>
           <button class="btn">Save</button>
         </div>
+        <button type="button" class="btn ghost" id="oldData" hidden>☁ Is browser ka purana data online karein</button>
         <label>Backup restore karein<input type="file" id="restore" accept=".json"></label>
       </form>
     </section>
@@ -1575,13 +1590,75 @@ window.qrSvg = (text) => {
 })();
 </script>
 <script>
-const KEY = "taj-pos-data";
+const SUPABASE_URL = "https://kmrmfjmbpyqzvzzuauqg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XfOEDzK7SHk9b3AnfPmfDA_OUy9eb9A";
+const OLD_KEY = "taj-pos-data", SESSION_KEY = "taj-pos-session";
 const fresh = () => ({ settings: { name: "Taj Customizzation POS", phone: "", address: "", currency: "Rs", footer: "Shukriya! Dobara tashreef laye." }, nextReceipt: 1, sales: [], expenses: [], products: [] });
 let store = fresh();
-try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
-catch { alert("Saved data parha nahi ja saka. Settings se backup restore karein."); }
-function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
-const crypto = { randomUUID: () => Date.now().toString(36) + Math.random().toString(36).slice(2) };
+function save() {}
+const crypto = { randomUUID: () => "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (window.crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)) };
+
+// ---- Supabase (seedha REST, koi library nahi) ----
+const TABLE = { sales: "sales", expenses: "expenses", products: "products" };
+const toRow = (t, r) => { if (t !== "expenses") return r; const { paidTo, ...o } = r; return { ...o, paid_to: paidTo }; };
+const fromRow = (t, r) => {
+  const { user_id, created_at, ...o } = r;
+  if (t === "expenses") { o.paidTo = o.paid_to || ""; delete o.paid_to; }
+  for (const k of ["subtotal", "discount", "total", "paid", "balance", "amount", "cost", "price"]) if (k in o) o[k] = Number(o[k]);
+  for (const k of ["customer", "phone", "address", "method", "notes", "category", "paidTo"]) if (k in o && o[k] == null) o[k] = "";
+  return o;
+};
+const sb = {
+  session: null,
+  load() { try { this.session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch {} return this.session; },
+  keep(d) { this.session = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in - 60) * 1000, uid: d.user.id }; localStorage.setItem(SESSION_KEY, JSON.stringify(this.session)); },
+  async auth(grant, body) {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error_code === "invalid_credentials" ? "Email ya password ghalat hai" : d.msg || d.error_description || "Login nahi ho saka");
+    this.keep(d);
+  },
+  logout() { localStorage.removeItem(SESSION_KEY); this.session = null; },
+  async token() {
+    if (!this.session) throw new Error("Login karein");
+    if (Date.now() > this.session.expires_at) {
+      try { await this.auth("refresh_token", { refresh_token: this.session.refresh_token }); }
+      catch { this.logout(); showLogin(); throw new Error("Session khatam, dobara login karein"); }
+    }
+    return this.session.access_token;
+  },
+  async req(method, path, body, extra = {}) {
+    let r;
+    try {
+      r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + (await this.token()), "Content-Type": "application/json", ...extra }, body: body && JSON.stringify(body) });
+    } catch (e) { throw e.message.includes("login") || e.message.includes("Login") || e.message.includes("Session") ? e : new Error("Internet nahi hai, save nahi hua"); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || "Database error " + r.status); }
+    return r.status === 204 ? null : r.json().catch(() => null);
+  },
+  async all(t) {
+    let out = [], n = 0;
+    for (;;) { const p = await this.req("GET", `${t}?select=*&order=${t === "sales" ? "created_at" : "id"}.asc&limit=1000&offset=${n}`); out = out.concat(p); if (p.length < 1000) return out; n += 1000; }
+  },
+  upsert(t, rows, key = "id") { return rows.length ? this.req("POST", `${t}?on_conflict=${key}`, rows, { Prefer: "resolution=merge-duplicates,return=minimal" }) : null; },
+  del(t, id) { return this.req("DELETE", `${t}?id=eq.${encodeURIComponent(id)}`); },
+};
+
+async function pull() {
+  const [sales, expenses, products, st] = await Promise.all([sb.all("sales"), sb.all("expenses"), sb.all("products"), sb.req("GET", "settings?select=data")]);
+  const f = fresh();
+  store = { ...f, settings: { ...f.settings, ...(st[0] ? st[0].data : {}) } };
+  store.sales = sales.map((r) => fromRow("sales", r));
+  store.expenses = expenses.map((r) => fromRow("expenses", r));
+  store.products = products.map((r) => fromRow("products", r));
+  store.nextReceipt = Math.max(0, ...store.sales.map((x) => parseInt(String(x.receipt).replace(/\D/g, "")) || 0)) + 1;
+}
+
+async function pushAll() {
+  const chunks = (a) => Array.from({ length: Math.ceil(a.length / 200) }, (_, i) => a.slice(i * 200, i * 200 + 200));
+  for (const t of Object.keys(TABLE)) await sb.req("DELETE", `${t}?id=not.is.null`);
+  for (const t of Object.keys(TABLE)) for (const c of chunks(store[t])) await sb.upsert(t, c.map((r) => toRow(t, r)));
+  await sb.upsert("settings", [{ user_id: sb.session.uid, data: store.settings }], "user_id");
+}
 const str = (v) => String(v ?? "").trim().slice(0, 1000);
 const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
 function num(v, label) {
@@ -1674,9 +1751,16 @@ function toast(msg, error) {
 }
 
 async function api(method, path, body) {
+  if (method === "GET") return JSON.parse(JSON.stringify(store));
   const before = JSON.stringify(store);
-  try { return JSON.parse(JSON.stringify(handle(method, "/api/" + path, body || {}))); }
-  catch (e) { store = JSON.parse(before); toast(e.message, true); throw e; }
+  try {
+    const out = handle(method, "/api/" + path, body || {});
+    const [type, id] = path.split("/");
+    if (type === "settings") await sb.upsert("settings", [{ user_id: sb.session.uid, data: store.settings }], "user_id");
+    else if (method === "DELETE") await sb.del(type, id);
+    else await sb.upsert(type, [toRow(type, out)]);
+    return JSON.parse(JSON.stringify(out));
+  } catch (e) { store = JSON.parse(before); toast(e.message, true); throw e; }
 }
 
 async function load() {
@@ -1988,8 +2072,8 @@ $("#restore").onchange = async (ev) => {
     store.sales = d.sales.map((x) => ({ id: id(), receipt: str(x.receipt), ...cleanSale(x) }));
     store.expenses = d.expenses.map((x) => ({ id: id(), ...cleanExpense(x) }));
     store.products = (d.products || []).map((x) => ({ id: id(), ...cleanProduct(x) }));
-    save(); await load(); toast("Backup restore ho gaya ✓");
-  } catch { store = old; toast("Ye sahi backup file nahi hai", true); }
+    await pushAll(); await load(); toast("Backup restore ho gaya ✓");
+  } catch (e) { store = old; toast(e.message && e.message !== "0" ? e.message : "Ye sahi backup file nahi hai", true); }
 };
 $("#settingsForm").onsubmit = (ev) => {
   ev.preventDefault();
@@ -2017,7 +2101,37 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
-load();
+function showLogin() { document.body.classList.add("locked"); $("#login").hidden = false; $("#loginForm").email.focus(); }
+async function enter() {
+  try { await pull(); } catch (e) { toast(e.message, true); return showLogin(); }
+  $("#login").hidden = true;
+  document.body.classList.remove("locked");
+  await load();
+  $("#oldData").hidden = !localStorage.getItem(OLD_KEY);
+}
+$("#loginForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = ev.target, btn = f.querySelector("button");
+  btn.disabled = true;
+  try { await sb.auth("password", { email: f.email.value.trim(), password: f.password.value }); f.password.value = ""; await enter(); }
+  catch (e) { $("#loginErr").textContent = e.message; }
+  finally { btn.disabled = false; }
+};
+$("#logout").onclick = () => { sb.logout(); store = fresh(); showLogin(); };
+$("#oldData").onclick = async () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(OLD_KEY));
+    if (!confirm("Is browser ka purana data Supabase mein copy hoga aur maujooda online data replace ho jayega. Continue?")) return;
+    const f = fresh(), id = () => crypto.randomUUID();
+    store = { ...f, settings: { ...f.settings, ...d.settings }, nextReceipt: Number(d.nextReceipt) || 1 };
+    store.sales = d.sales.map((x) => ({ id: id(), receipt: str(x.receipt), ...cleanSale(x) }));
+    store.expenses = d.expenses.map((x) => ({ id: id(), ...cleanExpense(x) }));
+    store.products = (d.products || []).map((x) => ({ id: id(), ...cleanProduct(x) }));
+    await pushAll(); await load(); toast("Purana data online ho gaya ✓");
+  } catch (e) { toast(e.message || "Purana data move nahi hua", true); await pull().catch(() => {}); await load(); }
+};
+document.body.classList.add("locked");
+if (sb.load()) enter(); else showLogin();
 
 </script>
 </body>
